@@ -1,7 +1,12 @@
 pipeline {
     agent any
 
+    environment {
+        APP_NAME = "demo-app"
+    }
+
     stages {
+
         stage('Checkout') {
             steps {
                 echo 'Code checked out from GitHub'
@@ -11,15 +16,17 @@ pipeline {
         stage('Build') {
             steps {
                 echo 'Building application'
-                sh 'echo Build step completed'
+                sh 'echo "This is build output" > build.txt'
             }
         }
 
-        stage('Test') {
+        stage('Package') {
             steps {
-                echo 'Running tests'
-                sh 'echo Tests passed'
+                echo 'Packaging artifact'
+                sh 'tar -czf ${APP_NAME}.tar.gz build.txt'
+                archiveArtifacts artifacts: '*.tar.gz', fingerprint: true
             }
         }
     }
 }
+
